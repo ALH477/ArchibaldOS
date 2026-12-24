@@ -37,6 +37,24 @@ the boot loader, and LUKS. `flake.nix`'s `mkInstalled` then adds the profile's
 modules. Because the mapping is in Nix, `checks.installed-contract` can test it
 against fixtures.
 
+## Optional: a prepare hook
+
+A distribution built on this installer can set `prepareHook` when it imports
+`installer/iso.nix` (Calamares) and calls `installer/cli.nix`
+(`<distro>-install`). It is a command as a list of strings, for example
+`[ "${myProbe}/bin/my-probe" "--write" "{installedDir}/probe.json" ]`, and it
+reaches the job as `prepareHook` in `distroinstall.conf` and
+`distroinstall.json`. The job runs it with `subprocess`, never through a
+shell, after `hosts/installed/` holds `hardware-configuration.nix` and
+`install.json`, and before `nixos-install`. `{installedDir}` in any argument
+becomes the absolute path of `<root>/etc/nixos/hosts/installed`; the same
+path is in `DISTROINSTALL_HOST_DIR`, and the target's root mount point is in
+`DISTROINSTALL_ROOT`. If the hook exits non-zero or cannot be started, the
+install stops before `nixos-install` and reports the hook's output. "Plain
+NixOS" never runs it. When `prepareHook` is not set, it is left out of the
+configuration and the install is exactly what it was. ArchibaldOS does not
+set one.
+
 ## On the installed machine
 
 ```sh
